@@ -8,6 +8,11 @@ Downloads are on the [Releases](https://github.com/frankyfife/popsot-fixes/relea
 
 ## What's new
 
+**1.1.1**
+* **Display scaling:** if the game is already DPI aware, for example through the
+  compatibility setting "Override high DPI scaling behavior", it is left as it is and
+  `popfix.log` says so ("already DPI aware") instead of a line that read as if the fix had set it.
+
 **1.1.0**
 * **Settings program** `popfix_config.exe`: every option of `popfix.ini` in one window,
   with presets and a backup of the INI.
