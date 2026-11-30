@@ -345,7 +345,9 @@ covers the horizontal axis.
 window is scaled by the DWM: a window of the game's resolution is shown that much larger,
 reaching past the screen edges (the HUD at the edges is cut off, the menus move right and
 down). `dx.dll` declares the process per-monitor DPI aware (v2, else system aware) in its
-`DllMain`, before the game creates its window (`[ui] dpi_aware`). `popfix.log` notes the
+`DllMain`, before the game creates its window (`[ui] dpi_aware`). If the process is already
+DPI aware (the compatibility setting "Override high DPI scaling", `HIGHDPIAWARE`), it is
+left as it is and the log says so. `popfix.log` notes the
 window's client size, the monitor size and its DPI when the device is created.
 
 ### Vibration

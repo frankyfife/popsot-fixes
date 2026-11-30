@@ -1251,13 +1251,30 @@ static float IniFloat(const char* section, const char* key, float def)
 static void DpiAware()
 {
     HMODULE user = GetModuleHandleA("user32.dll");
+    // Already aware through a manifest or the compatibility flag
+    // (HIGHDPIAWARE): leave it as it is.
+    typedef HANDLE(WINAPI * GetContext_t)();
+    typedef int(WINAPI * GetAwareness_t)(HANDLE);
+    GetContext_t getCtx = user ? (GetContext_t)GetProcAddress(user, "GetThreadDpiAwarenessContext") : nullptr;
+    GetAwareness_t getAw = user ? (GetAwareness_t)GetProcAddress(user, "GetAwarenessFromDpiAwarenessContext") : nullptr;
+    if (getCtx && getAw) {
+        int aw = getAw(getCtx());  // 0 unaware, 1 system, 2 per monitor
+        if (aw > 0) {
+            Log("already DPI aware (%s, from a manifest or the compatibility flag)",
+                aw == 1 ? "system" : "per monitor");
+            return;
+        }
+    }
     typedef BOOL(WINAPI * SetContext_t)(HANDLE);
     SetContext_t set = user ? (SetContext_t)GetProcAddress(user, "SetProcessDpiAwarenessContext") : nullptr;
     if (set && set((HANDLE)-4)) {  // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
         Log("DPI aware (per monitor)");
         return;
     }
-    Log(SetProcessDPIAware() ? "DPI aware (system)" : "DPI awareness not set (error %lu)", GetLastError());
+    if (SetProcessDPIAware())
+        Log("DPI aware (system)");
+    else
+        Log("DPI awareness not set (error %lu)", GetLastError());
 }
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
